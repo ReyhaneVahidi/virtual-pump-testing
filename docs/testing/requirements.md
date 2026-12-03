@@ -3,10 +3,11 @@
 **Document ID:** SRS-VP-001  
 **Scope:** Software-only laboratory pump simulation and its REST API  
 **Origin:** Portfolio requirements derived from the implemented simulator behavior and its existing automated tests; **not** supplied by Siemens, a client, or a medical-device standard.
+REQ-009 was added following the BUG-001 investigation.
 
 ## Purpose and conventions
 
-This document describes eight **testable software requirements**. They apply to the deterministic simulation, not a physical motor, real sensor, or certified safety system.
+This document describes nine **testable software requirements**. They apply to the deterministic simulation, not a physical motor, real sensor, or certified safety system.
 
 - **SHALL** states behavior the implementation must satisfy.
 - **1–300 RPM** refers to the commanded speed; **0–1000 RPM** is the separate allowable range for injected feedback values.
@@ -24,6 +25,7 @@ This document describes eight **testable software requirements**. They apply to 
 | **REQ-006** | When running, feedback injection SHALL classify `0 RPM` as `BLOCKED`, readings strictly below **80%** of commanded speed as `UNDERSPEED`, and readings strictly above **120%** as `OVERSPEED`. Boundary values (80% and 120%) SHALL be accepted. A detected feedback fault SHALL latch, stop operation, and require explicit reset and restart. | TC-008 |
 | **REQ-007** | A detected RPM feedback fault SHALL be recorded in the in-memory event history with a sequential event ID, UTC timestamp, and fault code. The API SHALL expose event records through `GET /events`. | TC-009 |
 | **REQ-008** | `GET /status` SHALL report the current `speed`, `measured_rpm`, `running`, `sensor_connected`, `motor_fault_active`, and `feedback_fault_code` fields, reflecting the simulated operating state. | TC-010 |
+| **REQ-009** | The feedback API SHALL accept finite numerical JSON values between 0 and 1000 RPM, inclusive. Boolean values, strings and other invalid input types SHALL be rejected with HTTP 422 without modifying pump state or generating feedback events. | TC-011 |
 
 ## Boundaries and risks
 

@@ -13,7 +13,12 @@ from pump import Pump
 class FeedbackInput(BaseModel):
     """Validate an explicitly simulated RPM feedback measurement."""
 
-    measured_rpm: float = Field(ge=0, le=1000, allow_inf_nan=False)
+    measured_rpm: float = Field(
+        strict=True,
+        ge=0,
+        le=1000,
+        allow_inf_nan=False
+    )
 
 
 def create_app() -> FastAPI:

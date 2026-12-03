@@ -108,6 +108,17 @@
         "tests/test_api.py::test_sensor_fault_stops_running_pump",
         "tests/test_api.py::test_motor_fault_stops_running_pump"
       ]
-    }
+    },
+    {
+  "id": "TC-011",
+  "requirement": "REQ-009",
+  "title": "Strict feedback input validation",
+  "selectors": [
+    "tests/test_api.py::test_invalid_feedback_type_is_rejected_without_state_change",
+    "tests/test_api.py::test_bad_feedback_payload_returns_validation_error",
+    "tests/test_api.py::test_normal_feedback_keeps_pump_running",
+    "tests/test_api.py::test_feedback_faults_stop_pump_through_api"
+  ]
+}
   ]
 }
