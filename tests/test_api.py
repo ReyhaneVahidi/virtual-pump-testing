@@ -277,7 +277,7 @@ def test_status_shows_commanded_and_measured_speed(client):
     assert status["feedback_fault_code"] is None
 
 
-@pytest.mark.parametrize("reading", [120, 150, 180])
+@pytest.mark.parametrize("reading", [120, 145.5, 150, 180])
 def test_normal_feedback_keeps_pump_running(client, reading):
     """Readings within the 20% tolerance preserve normal operation."""
     client.post("/speed/150")
@@ -313,17 +313,27 @@ def test_feedback_faults_stop_pump_through_api(client, reading, code):
     {"measured_rpm": -1},
     {"measured_rpm": 1001},
     {"measured_rpm": "invalid"},
+    {"measured_rpm": None},
+    {"measured_rpm": []},
+    {"measured_rpm": {}},
     {},
 ])
 def test_bad_feedback_payload_returns_validation_error(client, payload):
-    """Invalid JSON input is rejected before it reaches the pump model."""
+    """Invalid feedback must not modify pump state or event history."""
     client.post("/speed/150")
     client.post("/start")
 
-    response = client.post("/simulation/feedback", json=payload)
+    status_before = client.get("/status").json()
+    events_before = client.get("/events").json()
+
+    response = client.post(
+        "/simulation/feedback",
+        json=payload,
+    )
 
     assert response.status_code == 422
-    assert client.get("/status").json()["running"] is True
+    assert client.get("/status").json() == status_before
+    assert client.get("/events").json() == events_before
 
 
 def test_feedback_while_stopped_returns_conflict(client):
@@ -407,3 +417,27 @@ def test_event_histories_are_isolated_between_app_instances():
         first.post("/speed/100")
         assert first.get("/events").json()["total"] == 1
         assert second.get("/events").json()["total"] == 0
+
+@pytest.mark.parametrize("invalid_reading", [True, False, "150"])
+def test_invalid_feedback_type_is_rejected_without_state_change(
+    client, invalid_reading
+):
+    """Regression test for BUG-001: reject Boolean RPM feedback."""
+
+    # Arrange: prepare a healthy running pump.
+    client.post("/speed/150")
+    client.post("/start")
+
+    status_before = client.get("/status").json()
+    events_before = client.get("/events").json()
+
+    # Act: submit invalid Boolean feedback.
+    response = client.post(
+        "/simulation/feedback",
+        json={"measured_rpm": invalid_reading},
+    )
+
+    # Assert: verify rejection and unchanged system state.
+    assert response.status_code == 422
+    assert client.get("/status").json() == status_before
+    assert client.get("/events").json() == events_before

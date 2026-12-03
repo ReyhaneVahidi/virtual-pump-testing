@@ -5,7 +5,7 @@
 **Execution evidence:** [test_report.md](test_report.md)  
 **Test mappings:** [test_mapping.json](test_mapping.json)
 
-These ten structured cases map already implemented pytest tests to requirements. **Expected results** are specified here; the **actual result and Pass/Fail** are recorded by executing `python tools/generate_test_report.py` and are not assumed in advance.
+These eleven structured cases map already implemented pytest tests to requirements. **Expected results** are specified here; the **actual result and Pass/Fail** are recorded by executing `python tools/generate_test_report.py` and are not assumed in advance.
 
 ## TC-001 — Accept valid speed setpoints
 
@@ -115,6 +115,18 @@ These ten structured cases map already implemented pytest tests to requirements.
 | Steps | 1. Call `GET /status` on initial pump. 2. Set speed/start and query status. 3. Inject sensor/motor fault in isolated API instances. 4. Query status again. |
 | Expected result | API returns six specified fields with values reflecting initial, running, and faulted states; HTTP 200. |
 | Actual result | See TC-010 in [test report](test_report.md). |
+| Status | Recorded at execution. |
+
+## TC-011 — Strict feedback input validation
+
+| Field | Specification |
+| --- | --- |
+| Requirement | REQ-009 |
+| Related defect | BUG-001 |
+| Preconditions | Pump running at 150 RPM, no active faults |
+| Steps | 1. Submit Boolean values true and false. 2. Submit a numeric string "150". 3. Submit invalid numeric values and malformed payloads. 4. Submit valid integer and floating-point measurements. 5. Verify HTTP responses, pump status and event history. |
+| Expected result | Invalid inputs return HTTP 422. Rejected Boolean values and numeric strings do not modify pump state or event history. Valid numerical measurements remain supported. |
+| Actual result | See TC-011 in [test report](test_report.md). |
 | Status | Recorded at execution. |
 
 ## Execution policy

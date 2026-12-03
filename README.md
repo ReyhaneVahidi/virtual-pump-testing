@@ -14,6 +14,9 @@ The project focuses on **software testing and system validation**, not on fluid 
 - **Safe-stop and recovery behavior:** faults stop the simulated pump; latched feedback and motor faults require a reset and a separate start command.
 - **Diagnostic event history:** query structured events with UTC timestamps, sequence IDs, and fault codes.
 - **Automated verification:** pytest unit tests and FastAPI integration tests; GitHub Actions runs them on every push and pull request.
+- **Manual and exploratory testing:** structured test execution, boundary value analysis, negative testing, and defect discovery through the interactive REST API.
+- **Defect management:** reproducible bug reports, GitHub Issues, root cause analysis, corrective actions, confirmation testing, and regression testing.
+- **Requirements traceability:** documented software requirements linked to verification cases, automated tests, and execution evidence.
 
 ## System overview
 
@@ -115,7 +118,11 @@ A detected feedback fault is **latched** and stops the virtual pump. The anomalo
 | `POST` | `/simulation/feedback/reset` | Clear a latched RPM feedback fault |
 | `GET` | `/events?limit=100` | Read recent structured events, in chronological order |
 
-**Error handling:** invalid speed ranges return `400`; prohibited operations return `409`; invalid API parameters or JSON bodies return `422`. Feedback readings must be finite numbers in the range 0–1000 RPM and can be submitted only while the virtual pump is running.
+**Error handling:** invalid speed ranges return `400`; prohibited operations return `409`; invalid API parameters or JSON bodies return `422`.
+
+Feedback readings must be finite JSON numbers (integers or floating-point values) in the inclusive range 0–1000 RPM. Boolean values, numeric strings, and other invalid data types are rejected through strict Pydantic validation.
+
+Rejected feedback inputs do not modify pump state or generate new events. Valid feedback measurements can be submitted only while the virtual pump is running.
 
 ### Event record example
 
@@ -158,12 +165,12 @@ The workflow at `.github/workflows/tests.yml` installs dependencies and executes
 
 ## Requirements-based verification documentation
 
-The project also includes a **requirements-based test specification** as an example of structured software verification and validation (V&V). Eight internally defined, testable requirements are linked to ten verification cases and the existing automated pytest functions:
+The project includes a **requirements-based test specification** as an example of structured software verification and validation (V&V). Nine internally defined, testable requirements are linked to eleven verification cases and automated pytest functions.
 
 | Artifact | Purpose |
 | --- | --- |
-| [Software requirements](docs/testing/requirements.md) | Eight verifiable expected behaviors (REQ-001 to REQ-008) |
-| [Test cases](docs/testing/test_cases.md) | Preconditions, test steps, expected results, and test IDs (TC-001 to TC-010) |
+| [Software requirements](docs/testing/requirements.md) | Nine verifiable expected behaviors (REQ-001 to REQ-009) |
+| [Test cases](docs/testing/test_cases.md) | Preconditions, test steps, expected results, and test IDs (TC-001 to TC-011) |
 | [Requirements Traceability Matrix](docs/testing/traceability_matrix.md) | Requirement → test case → pytest test functions → run status |
 | [Test execution report](docs/testing/test_report.md) | Dated actual results, environment, Python version, commit ID, and Pass/Fail status |
 
@@ -174,6 +181,55 @@ python tools/generate_test_report.py
 ```
 
 The report distinguishes observed test results from expected behavior. A case passes only if **all mapped pytest functions** have executed and passed (including parameterized tests). These are **portfolio-defined requirements for a software simulator**, not specifications provided by Siemens or requirements validated on physical medical hardware.
+
+## Manual QA and defect management
+
+In addition to automated testing, the project includes a structured manual QA workflow covering test planning, exploratory testing, defect reporting, corrective actions, and confirmation testing.
+
+### QA documentation
+
+| Artifact | Purpose |
+| --- | --- |
+| [Test plan](docs/qa/test-plan.md) | Test objectives, scope, strategy, and acceptance criteria |
+| [Manual test results](docs/qa/manual-test-results.md) | Manual execution evidence and expected versus actual behavior |
+| [Defect reports](docs/qa/defect-reports.md) | Defect reproduction, severity, root cause analysis, and corrective actions |
+
+### Defect case study: BUG-001
+
+During exploratory API testing, Boolean values submitted as RPM feedback were implicitly converted into numerical measurements, causing unintended pump shutdown.
+
+| Invalid input | Incorrect conversion | Resulting fault |
+| --- | --- | --- |
+| `true` | 1 RPM | UNDERSPEED |
+| `false` | 0 RPM | BLOCKED |
+
+**Root cause:** permissive Pydantic type coercion at the API boundary.
+
+**Corrective action:** strict numerical input validation.
+
+**Verification:**
+
+- Manual reproduction of both failure scenarios.
+- Automated regression tests reproducing the original defect.
+- Confirmation testing after the corrective change.
+- Full regression testing of existing functionality.
+- Extended coverage for invalid input types and valid decimal measurements.
+- Updated software requirements and traceability documentation.
+
+### Defect management workflow
+
+```mermaid
+flowchart TD
+    A[Manual and exploratory testing] --> B[Defect discovery]
+    B --> C[Defect report and GitHub Issue]
+    C --> D[Automated defect reproduction]
+    D --> E[Root cause analysis]
+    E --> F[Corrective action]
+    F --> G[Confirmation testing]
+    G --> H[Full regression testing]
+    H --> I[Requirements and traceability update]
+    I --> J[CI verification and defect closure]
+```
 
 ## Repository layout
 
@@ -201,4 +257,4 @@ virtual-pump-testing/
 
 This is an **educational software-in-the-loop simulation**. The pump does not move liquid or control an actuator, the feedback is synthetic, and failure thresholds are illustrative test settings rather than calibrated engineering or medical limits. It does **not** constitute physical system verification, real-time control, or medical-device safety validation.
 
-The objective is to practice and demonstrate Python software design, reproducible tests, fault-injection scenarios, and continuous integration.
+The objective is to practice and demonstrate Python software design, manual and automated software testing, requirements-based verification, fault injection, defect management, regression testing, requirements traceability, and continuous integration.
