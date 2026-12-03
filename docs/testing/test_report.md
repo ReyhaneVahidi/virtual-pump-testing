@@ -1,8 +1,8 @@
 # Test execution report
 
 **Document ID:** TER-VP-001  
-**Execution date (UTC):** 2026-11-22 10:20:14 UTC  
-**Commit:** `f76c886`  
+**Execution date (UTC):** 2026-12-03 11:23:34 UTC  
+**Commit:** `5c86a74`  
 **Platform:** `Windows-10-10.0.26200-SP0`  
 **Python:** `3.11.0`  
 **Command:** `python tools/generate_test_report.py` (executes `python -m pytest -q --junitxml=<temporary file>`)  
@@ -10,10 +10,10 @@
 
 ## Overall execution outcome
 
-**97 passed, 0 failed, 0 skipped** (total **97** pytest executions).
+**104 passed, 0 failed, 0 skipped** (total **104** pytest executions).
 
-- Requirement cases: **10 Pass**, **0 Fail**, **0 Incomplete**, **0 Not Run** out of 10.
-- Unique pytest executions mapped to the selected cases: **50** of 97 in the full suite.
+- Requirement cases: **11 Pass**, **0 Fail**, **0 Incomplete**, **0 Not Run** out of 11.
+- Unique pytest executions mapped to the selected cases: **64** of 104 in the full suite.
 - This is **observed software test evidence**, not measurement from a physical pump.
 
 ## Test case execution results
@@ -30,6 +30,7 @@
 | [TC-008](test_cases.md) — RPM feedback thresholds and latched fault handling | [REQ-006](requirements.md) | 12/12 linked pytest executions passed | **Pass** |
 | [TC-009](test_cases.md) — Traceable UTC event history for feedback faults | [REQ-007](requirements.md) | 3/3 linked pytest executions passed | **Pass** |
 | [TC-010](test_cases.md) — API reports current operating and fault status | [REQ-008](requirements.md) | 4/4 linked pytest executions passed | **Pass** |
+| [TC-011](test_cases.md) — Strict feedback input validation | [REQ-009](requirements.md) | 17/17 linked pytest executions passed | **Pass** |
 
 ## Evidence and interpretation
 
